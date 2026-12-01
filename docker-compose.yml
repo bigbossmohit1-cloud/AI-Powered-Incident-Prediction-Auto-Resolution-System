@@ -1,0 +1,29 @@
+services:
+  incident-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      SYNTHETIC_TICKET_COUNT: ${SYNTHETIC_TICKET_COUNT:-10000}
+      RANDOM_SEED: ${RANDOM_SEED:-42}
+      INCIDENT_DATA_CSV: ${INCIDENT_DATA_CSV:-}
+      SERVICENOW_INSTANCE_URL: ${SERVICENOW_INSTANCE_URL:-}
+      SERVICENOW_USERNAME: ${SERVICENOW_USERNAME:-}
+      SERVICENOW_PASSWORD: ${SERVICENOW_PASSWORD:-}
+      SERVICENOW_WRITE_ENABLED: ${SERVICENOW_WRITE_ENABLED:-false}
+    env_file:
+      - path: .env
+        required: false
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      INCIDENT_API_URL: http://incident-ai:8000
+    depends_on:
+      - incident-ai
